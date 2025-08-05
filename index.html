@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Last Updated - Central Time</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #14325a;
+      color: white;
+      padding: 2rem;
+      text-align: center;
+    }
+    .timestamp {
+      font-size: 1.5rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <h2>Last Updated</h2>
+  <div class="timestamp" id="central-time">Loading...</div>
+
+  <script>
+    const url = "https://www.arcgis.com/sharing/rest/content/items/b6444608ccf8482ba831cb3edfd23ed8?f=pjson";
+
+    fetch(url)
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+        return response.json();
+      })
+      .then(data => {
+        if (!data.modified) {
+          document.getElementById("central-time").textContent = "Timestamp not found.";
+          return;
+        }
+
+        const timestampMs = parseInt(data.modified, 10);
+        const utcDate = new Date(timestampMs);
+
+        const centralTime = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/Chicago',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+        }).format(utcDate);
+
+        document.getElementById("central-time").textContent = centralTime + " CT";
+      })
+      .catch(error => {
+        document.getElementById("central-time").textContent = "Error: " + error.message;
+      });
+  </script>
+</body>
+</html>
